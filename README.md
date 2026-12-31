@@ -1,112 +1,238 @@
 -- ============================================
--- Interface Simples - Menu Interativo (Roblox)
+-- Interface KRLL X - Apenas Abas (Roblox)
 -- ============================================
 
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- 1) Cria a ScreenGui (container principal)
+-- Cores do tema
+local CORES = {
+    fundo = Color3.fromRGB(17, 17, 22),
+    header = Color3.fromRGB(22, 22, 28),
+    abaAtiva = Color3.fromRGB(255, 45, 120),    -- Rosa KRLL
+    abaInativa = Color3.fromRGB(35, 35, 45),
+    texto = Color3.fromRGB(255, 255, 255),
+    textoSuave = Color3.fromRGB(180, 180, 190),
+    destaque = Color3.fromRGB(255, 45, 120),
+}
+
+-- 1) ScreenGui principal
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "MinhaInterface"
+screenGui.Name = "KRLL_X_Interface"
 screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = playerGui
 
 -- 2) Frame principal (janela)
-local frame = Instance.new("Frame")
-frame.Name = "MenuFrame"
-frame.Size = UDim2.new(0, 320, 0, 260)
-frame.Position = UDim2.new(0.5, -160, 0.5, -130)
-frame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
-frame.BorderSizePixel = 0
-frame.Active = true
-frame.Draggable = true
-frame.Parent = screenGui
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 520, 0, 360)
+mainFrame.Position = UDim2.new(0.5, -260, 0.5, -180)
+mainFrame.BackgroundColor3 = CORES.fundo
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
 
--- Cantos arredondados
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = frame
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 10)
+mainCorner.Parent = mainFrame
 
--- 3) Título
-local titulo = Instance.new("TextLabel")
-titulo.Size = UDim2.new(1, 0, 0, 40)
-titulo.BackgroundTransparency = 1
-titulo.Text = "🎮 Menu Principal"
-titulo.TextColor3 = Color3.fromRGB(255, 255, 255)
-titulo.TextSize = 22
-titulo.Font = Enum.Font.GothamBold
-titulo.Parent = frame
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(40, 40, 50)
+mainStroke.Thickness = 1
+mainStroke.Parent = mainFrame
 
--- 4) Texto de feedback
-local feedback = Instance.new("TextLabel")
-feedback.Name = "Feedback"
-feedback.Size = UDim2.new(1, -20, 0, 30)
-feedback.Position = UDim2.new(0, 10, 0, 50)
-feedback.BackgroundTransparency = 1
-feedback.Text = "Escolha uma opção:"
-feedback.TextColor3 = Color3.fromRGB(200, 200, 220)
-feedback.TextSize = 16
-feedback.Font = Enum.Font.Gotham
-feedback.Parent = frame
+-- 3) Header (barra superior)
+local header = Instance.new("Frame")
+header.Name = "Header"
+header.Size = UDim2.new(1, 0, 0, 45)
+header.BackgroundColor3 = CORES.header
+header.BorderSizePixel = 0
+header.Parent = mainFrame
 
--- 5) Função para criar botões
-local function criarBotao(texto, cor, posicaoY, acao)
-    local botao = Instance.new("TextButton")
-    botao.Size = UDim2.new(1, -40, 0, 40)
-    botao.Position = UDim2.new(0, 20, 0, posicaoY)
-    botao.BackgroundColor3 = cor
-    botao.TextColor3 = Color3.new(1, 1, 1)
-    botao.Text = texto
-    botao.TextSize = 16
-    botao.Font = Enum.Font.GothamSemibold
-    botao.BorderSizePixel = 0
-    botao.AutoButtonColor = true
-    botao.Parent = frame
+local headerCorner = Instance.new("UICorner")
+headerCorner.CornerRadius = UDim.new(0, 10)
+headerCorner.Parent = header
 
-    local botaoCorner = Instance.new("UICorner")
-    botaoCorner.CornerRadius = UDim.new(0, 8)
-    botaoCorner.Parent = botao
+-- "Cobre" os cantos de baixo do header
+local headerFix = Instance.new("Frame")
+headerFix.Size = UDim2.new(1, 0, 0, 10)
+headerFix.Position = UDim2.new(0, 0, 1, -10)
+headerFix.BackgroundColor3 = CORES.header
+headerFix.BorderSizePixel = 0
+headerFix.Parent = header
+
+-- Logo / Título
+local logo = Instance.new("TextLabel")
+logo.Size = UDim2.new(0, 180, 1, 0)
+logo.Position = UDim2.new(0, 15, 0, 0)
+logo.BackgroundTransparency = 1
+logo.Text = "🔥 KRLL X"
+logo.TextColor3 = CORES.destaque
+logo.TextSize = 20
+logo.Font = Enum.Font.GothamBold
+logo.TextXAlignment = Enum.TextXAlignment.Left
+logo.Parent = header
+
+-- Botão minimizar
+local btnMin = Instance.new("TextButton")
+btnMin.Size = UDim2.new(0, 30, 0, 30)
+btnMin.Position = UDim2.new(1, -70, 0, 7)
+btnMin.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+btnMin.Text = "—"
+btnMin.TextColor3 = CORES.texto
+btnMin.TextSize = 14
+btnMin.Font = Enum.Font.GothamBold
+btnMin.BorderSizePixel = 0
+btnMin.Parent = header
+
+local btnMinCorner = Instance.new("UICorner")
+btnMinCorner.CornerRadius = UDim.new(0, 6)
+btnMinCorner.Parent = btnMin
+
+-- Botão fechar
+local btnClose = Instance.new("TextButton")
+btnClose.Size = UDim2.new(0, 30, 0, 30)
+btnClose.Position = UDim2.new(1, -35, 0, 7)
+btnClose.BackgroundColor3 = Color3.fromRGB(255, 60, 80)
+btnClose.Text = "✕"
+btnClose.TextColor3 = CORES.texto
+btnClose.TextSize = 14
+btnClose.Font = Enum.Font.GothamBold
+btnClose.BorderSizePixel = 0
+btnClose.Parent = header
+
+local btnCloseCorner = Instance.new("UICorner")
+btnCloseCorner.CornerRadius = UDim.new(0, 6)
+btnCloseCorner.Parent = btnClose
+
+-- 4) Container das abas
+local abaContainer = Instance.new("Frame")
+abaContainer.Name = "AbaContainer"
+abaContainer.Size = UDim2.new(1, -20, 0, 40)
+abaContainer.Position = UDim2.new(0, 10, 0, 55)
+abaContainer.BackgroundTransparency = 1
+abaContainer.Parent = mainFrame
+
+local abaLayout = Instance.new("UIListLayout")
+abaLayout.FillDirection = Enum.FillDirection.Horizontal
+abaLayout.Padding = UDim.new(0, 6)
+abaLayout.Parent = abaContainer
+
+-- 5) Área de conteúdo (onde ficariam as opções)
+local conteudo = Instance.new("Frame")
+conteudo.Name = "Conteudo"
+conteudo.Size = UDim2.new(1, -20, 1, -115)
+conteudo.Position = UDim2.new(0, 10, 0, 105)
+conteudo.BackgroundColor3 = Color3.fromRGB(25, 25, 32)
+conteudo.BorderSizePixel = 0
+conteudo.Parent = mainFrame
+
+local conteudoCorner = Instance.new("UICorner")
+conteudoCorner.CornerRadius = UDim.new(0, 8)
+conteudoCorner.Parent = conteudo
+
+-- Texto placeholder dentro do conteúdo
+local placeholder = Instance.new("TextLabel")
+placeholder.Size = UDim2.new(1, 0, 1, 0)
+placeholder.BackgroundTransparency = 1
+placeholder.Text = "Conteúdo da aba selecionada"
+placeholder.TextColor3 = CORES.textoSuave
+placeholder.TextSize = 14
+placeholder.Font = Enum.Font.Gotham
+placeholder.Parent = conteudo
+
+-- 6) Função para criar abas
+local abas = {}
+local abaAtiva = nil
+
+local function criarAba(nome, icone)
+    local aba = Instance.new("TextButton")
+    aba.Name = "Aba_" .. nome
+    aba.Size = UDim2.new(0, 90, 1, 0)
+    aba.BackgroundColor3 = CORES.abaInativa
+    aba.Text = (icone or "") .. " " .. nome
+    aba.TextColor3 = CORES.textoSuave
+    aba.TextSize = 13
+    aba.Font = Enum.Font.GothamSemibold
+    aba.BorderSizePixel = 0
+    aba.AutoButtonColor = false
+    aba.Parent = abaContainer
+
+    local abaCorner = Instance.new("UICorner")
+    abaCorner.CornerRadius = UDim.new(0, 6)
+    abaCorner.Parent = aba
+
+    -- Cria o frame de conteúdo dessa aba (vazio)
+    local frameConteudo = Instance.new("Frame")
+    frameConteudo.Name = "Conteudo_" .. nome
+    frameConteudo.Size = UDim2.new(1, 0, 1, 0)
+    frameConteudo.BackgroundTransparency = 1
+    frameConteudo.Visible = false
+    frameConteudo.Parent = conteudo
+
+    abas[nome] = {
+        botao = aba,
+        frame = frameConteudo,
+    }
 
     -- Evento de clique
-    botao.MouseButton1Click:Connect(function()
-        feedback.Text = "✅ " .. acao()
+    aba.MouseButton1Click:Connect(function()
+        selecionarAba(nome)
     end)
 
-    return botao
+    return aba
 end
 
--- 6) Cria os botões
-criarBotao("👋 Olá", Color3.fromRGB(76, 175, 80), 100, function()
-    return "Olá, " .. player.Name .. "!"
+-- 7) Função para alternar abas
+function selecionarAba(nome)
+    for n, dados in pairs(abas) do
+        if n == nome then
+            -- Aba ativa
+            TweenService:Create(dados.botao, TweenInfo.new(0.2), {
+                BackgroundColor3 = CORES.abaAtiva,
+                TextColor3 = CORES.texto,
+            }):Play()
+            dados.frame.Visible = true
+            abaAtiva = nome
+        else
+            -- Aba inativa
+            TweenService:Create(dados.botao, TweenInfo.new(0.2), {
+                BackgroundColor3 = CORES.abaInativa,
+                TextColor3 = CORES.textoSuave,
+            }):Play()
+            dados.frame.Visible = false
+        end
+    end
+    placeholder.Text = "📂 Aba: " .. nome
+end
+
+-- 8) Cria as abas (estilo KRLL X)
+criarAba("Main", "🏠")
+criarAba("Combat", "⚔️")
+criarAba("Visual", "👁️")
+criarAba("Teleport", "📍")
+criarAba("Player", "👤")
+criarAba("Settings", "⚙️")
+
+-- 9) Seleciona a primeira aba por padrão
+selecionarAba("Main")
+
+-- 10) Eventos dos botões do header
+btnClose.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
 end)
 
-criarBotao("🕐 Hora atual", Color3.fromRGB(33, 150, 243), 150, function()
-    return "Agora são: " .. os.date("%H:%M:%S")
+btnMin.MouseButton1Click:Connect(function()
+    local visivel = conteudo.Visible
+    conteudo.Visible = not visivel
+    abaContainer.Visible = not visivel
+    mainFrame.Size = visivel
+        and UDim2.new(0, 520, 0, 55)
+        or UDim2.new(0, 520, 0, 360)
 end)
 
-criarBotao("🎲 Número aleatório", Color3.fromRGB(255, 152, 0), 200, function()
-    return "Número: " .. math.random(1, 100)
-end)
-
--- 7) Botão de fechar
-local fechar = Instance.new("TextButton")
-fechar.Size = UDim2.new(0, 30, 0, 30)
-fechar.Position = UDim2.new(1, -35, 0, 5)
-fechar.BackgroundColor3 = Color3.fromRGB(244, 67, 54)
-fechar.Text = "X"
-fechar.TextColor3 = Color3.new(1, 1, 1)
-fechar.TextSize = 16
-fechar.Font = Enum.Font.GothamBold
-fechar.BorderSizePixel = 0
-fechar.Parent = frame
-
-local fecharCorner = Instance.new("UICorner")
-fecharCorner.CornerRadius = UDim.new(0, 15)
-fecharCorner.Parent = fechar
-
-fechar.MouseButton1Click:Connect(function()
-    screenGui.Enabled = not screenGui.Enabled
-end)
-
-print("Interface carregada com sucesso!")
+print("✅ Interface KRLL X carregada!")
